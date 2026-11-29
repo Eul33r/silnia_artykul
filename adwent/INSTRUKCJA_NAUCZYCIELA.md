@@ -89,6 +89,8 @@ Uczniowie mogą wysyłać odpowiedzi wielokrotnie, także po ukończeniu zadania
 
 Wdrożenie: najpierw zastosuj migrację `supabase/migrations/202611290001_numeric_answer_parts.sql` (wymaga wcześniejszej migracji `202611250002_teacher_task_admin.sql`), a następnie wdróż funkcje Edge: kod `supabase/functions/get-calendar/index.ts` jako `get-calendar-ts`, `manage-tasks-ts` oraz nową `submit-answers`. Wdróż też zaktualizowane pliki strony. Migracja odłącza poprzednią funkcję zapisu zadań, dlatego do czasu wdrożenia nowej wersji panel nauczyciela nie zapisze zmian.
 
+Pliki `teacher.html` i `teacher.js` wdrażaj razem. Jeśli po aktualizacji panel nadal działa jak poprzednio, odśwież stronę z pominięciem pamięci podręcznej przeglądarki (Ctrl+F5).
+
 Nowe konta są tworzone jako uczniowie niezależnie od metadanych rejestracji. Rolę nauczyciela nadaje zaufany administrator bezpośrednio w bazie.
 
 #### Po zapisaniu zadania:

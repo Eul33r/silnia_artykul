@@ -418,7 +418,7 @@ async function openTaskModal(task = null, day = null) {
     }
     
     const solution = task.solution || {};
-    document.getElementById('task-content').value = task.content?.prompt || '';
+    document.getElementById('task-content').value = task.content?.prompt ?? task.content?.text ?? '';
     const answers = Array.isArray(solution.correct_answer)
       ? solution.correct_answer : [solution.correct_answer ?? ''];
     const points = task.answer_points ?? [task.points];
@@ -469,6 +469,14 @@ async function saveTask(form) {
 
     const hint = form.elements['hint'].value.trim();
     const explanation = form.elements['explanation'].value.trim();
+    const existingTask = allTasks.find(task => task.id === taskId);
+    if (taskId && !existingTask) {
+      throw new Error('Zadanie nie jest już dostępne. Odśwież panel i spróbuj ponownie.');
+    }
+    const content = { ...existingTask?.content, prompt: form.elements['content'].value };
+    if (existingTask?.content && Object.prototype.hasOwnProperty.call(existingTask.content, 'text')) {
+      content.text = content.prompt;
+    }
 
     const payload = {
       task_id: taskId || null,
@@ -480,7 +488,7 @@ async function saveTask(form) {
       difficulty: parseInt(form.elements['difficulty'].value, 10),
       points: parseInt(form.elements['points'].value, 10),
       is_published: form.elements['is_published'].checked,
-      content: { prompt: form.elements['content'].value },
+      content,
       correct_answer: answers.length === 1 ? answers[0] : answers,
       answer_points: answerPoints,
       tolerance,
