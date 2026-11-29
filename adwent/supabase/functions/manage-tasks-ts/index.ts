@@ -29,7 +29,8 @@ interface SaveTaskPayload {
   points: number;
   is_published: boolean;
   content: { prompt: string };
-  correct_answer: number;
+  correct_answer: number | number[];
+  answer_points: number[];
   tolerance?: number | null;
   hint?: { text: string } | null;
   explanation?: { text: string } | null;
@@ -221,11 +222,22 @@ async function handleSaveTask(supabase: any, payload: SaveTaskPayload) {
       return jsonResponse({ error: 'Invalid unlock_at' }, 400);
     }
 
-    if (typeof payload.correct_answer !== 'number' || !isFinite(payload.correct_answer)) {
-      return jsonResponse({ error: 'correct_answer must be a number' }, 400);
+    const answers = Array.isArray(payload.correct_answer)
+      ? payload.correct_answer
+      : [payload.correct_answer];
+    if (answers.length < 1 || answers.length > 3 ||
+        answers.some((answer) => typeof answer !== 'number' || !Number.isFinite(answer))) {
+      return jsonResponse({ error: 'Odpowiedzi muszą być liczbami (od jednej do trzech)' }, 400);
     }
 
-    if (payload.tolerance != null && (typeof payload.tolerance !== 'number' || payload.tolerance < 0)) {
+    if (!Array.isArray(payload.answer_points) || payload.answer_points.length !== answers.length ||
+        payload.answer_points.some((points) => !Number.isSafeInteger(points) || points < 0) ||
+        !Number.isSafeInteger(payload.points) || payload.points < 1 ||
+        payload.answer_points.reduce((sum, points) => sum + points, 0) !== payload.points) {
+      return jsonResponse({ error: 'Punkty podpunktów muszą sumować się do punktów zadania' }, 400);
+    }
+
+    if (payload.tolerance != null && (typeof payload.tolerance !== 'number' || !Number.isFinite(payload.tolerance) || payload.tolerance < 0)) {
       return jsonResponse({ error: 'tolerance must be a non-negative number' }, 400);
     }
 
@@ -234,7 +246,7 @@ async function handleSaveTask(supabase: any, payload: SaveTaskPayload) {
 
     const { data: savedId, error: functionError } =
       await supabase
-        .rpc('admin_save_advent_task', {
+        .rpc('admin_save_advent_task_parts', {
           p_task_id: task_id,
           p_edition_id: payload.edition_id,
           p_day_number: payload.day_number,
@@ -249,6 +261,7 @@ async function handleSaveTask(supabase: any, payload: SaveTaskPayload) {
           p_tolerance: payload.tolerance ?? null,
           p_hint: payload.hint ?? null,
           p_explanation: payload.explanation ?? null,
+          p_answer_points: payload.answer_points,
         });
 
     if (functionError) {

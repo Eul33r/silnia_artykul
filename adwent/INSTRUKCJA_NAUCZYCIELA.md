@@ -69,8 +69,10 @@ W kalendarzu widzisz 24 pola (dni):
 | **Tytuł zadania** | Równanie kwadratowe | Krótka nazwa zadania |
 | **Kategoria** | Algebra | Wybirz: Algebra, Geometria, Kombinatoryka, Teoria liczb, Logika |
 | **Trudność (1-5)** | 2 | 1 = bardzo łatwe, 5 = bardzo trudne |
-| **Typ odpowiedzi** | Liczba | Jak uczniowie będą odpowiadać? (liczba/tekst/wybór) |
-| **Punkty** | 2 | Ile punktów za poprawną odpowiedź? |
+| **Liczba odpowiedzi** | 3 | Jedna odpowiedź liczbowa albo dwa lub trzy podpunkty |
+| **Punkty** | 10 | Łączna pula punktów; punkty podpunktów muszą się do niej sumować |
+| **Poprawne odpowiedzi i punkty podpunktów** | 1, 2, 3 i 4 + 3 + 3 pkt | Liczba oraz nieujemna, całkowita liczba punktów za każdy podpunkt |
+| **Tolerancja** | 0.01 | Opcjonalna dopuszczalna bezwzględna różnica, taka sama dla wszystkich podpunktów; pusta oznacza 0 |
 | **Treść zadania** | Rozwiąż: x² + 2x - 3 = 0 | Pełne zadanie (możesz wpisać HTML) |
 
 Treść może zawierać HTML oraz wzory LaTeX renderowane przez MathJax, np.:
@@ -83,7 +85,11 @@ Treść może zawierać HTML oraz wzory LaTeX renderowane przez MathJax, np.:
 
 Wzory w tekście można też zapisać jako `$x^2$`, a wzory w osobnym wierszu jako `$$x^2 = 4$$`. Znaki HTML, takie jak `<` w zwykłym tekście, zapisuj jako `&lt;`. Ze względów bezpieczeństwa skrypty, procedury zdarzeń i inne niebezpieczne elementy lub atrybuty są usuwane przed wyświetleniem. MathJax i DOMPurify wymagają połączenia z CDN.
 
-Po zmianach backendu należy wdrożyć kod `supabase/functions/get-calendar/index.ts` jako funkcję Edge `get-calendar-ts`, której używa kalendarz.
+Uczniowie mogą wysyłać odpowiedzi wielokrotnie, także po ukończeniu zadania. Każdy poprawny podpunkt jest zaliczany osobno i pozostaje zaliczony w kolejnych próbach. Zadanie jest ukończone po zaliczeniu wszystkich podpunktów, a punkty nie są naliczane ponownie za ten sam podpunkt. Po pierwszej próbie nie można zmienić poprawnych odpowiedzi, tolerancji, liczby podpunktów ani ich punktacji; treść i status publikacji nadal można edytować.
+
+Wdrożenie: najpierw zastosuj migrację `supabase/migrations/202611290001_numeric_answer_parts.sql` (wymaga wcześniejszej migracji `202611250002_teacher_task_admin.sql`), a następnie wdróż funkcje Edge: kod `supabase/functions/get-calendar/index.ts` jako `get-calendar-ts`, `manage-tasks-ts` oraz nową `submit-answers`. Wdróż też zaktualizowane pliki strony. Migracja odłącza poprzednią funkcję zapisu zadań, dlatego do czasu wdrożenia nowej wersji panel nauczyciela nie zapisze zmian.
+
+Nowe konta są tworzone jako uczniowie niezależnie od metadanych rejestracji. Rolę nauczyciela nadaje zaufany administrator bezpośrednio w bazie.
 
 #### Po zapisaniu zadania:
 
@@ -122,8 +128,8 @@ Kliknij ikonę 🔒 (zamknięta tarcza). Zadanie wraca do statusu "Szkic".
 
    | Pole | Wymagane? | Przykład |
    |------|-----------|---------|
-   | **Poprawna odpowiedź** | ✅ | 4 |
-   | **Tolerancja** | ⚫ | 0.01 |
+   | **Poprawne odpowiedzi i punkty podpunktów** | ✅ | 4 (2 pkt) |
+   | **Tolerancja wspólna dla odpowiedzi** | ⚫ | 0.01 |
    | **Wyjaśnienie** | ⚫ | Sposób rozwiązania |
    | **Podpowiedź** | ⚫ | Wskazówka dla uczniów |
 

@@ -1,0 +1,376 @@
+\documentclass[12pt,a4paper]{article}
+\usepackage[utf-8]{inputenc}
+\usepackage[polish]{babel}
+\usepackage{geometry}
+\usepackage{amssymb}
+\usepackage{amsmath}
+\usepackage{graphicx}
+\usepackage{tikz}
+\usepackage{xcolor}
+
+\geometry{margin=1in}
+\title{\textbf{Matematyczny Adwent 2026}\\24 zadania na każdy dzień}
+\author{Karol Kubek \\ Poziom: Rozszerzony}
+\date{\today}
+
+\begin{document}
+\maketitle
+
+\section*{Zasady}
+Każde zadanie warte jest 10 punktów. Zadania są na poziomie rozszerzonym maturalnym. Kontekst świąteczny i mikołajski jest integralną częścią każdego zadania.
+
+\newpage
+
+% DZIEŃ 1 - 1 GRUDNIA
+\subsection*{Dzień 1 (1 grudnia) - Przygotowanie do Adwentu}
+
+Mikołaj przygotowuje się do wizyty na Ziemi i chce wyłożyć pazurki adwentowe w swoim warsztacie. Ma łącznie $n$ pazurków, które chce ułożyć w dwóch rządach. Liczba pazurków w pierwszym rzędzie o 5 jest większa od liczby pazurków w drugim rzędzie. Jeśli ustawi je w trzech równych rządach, zostanie 4 pazurki. Jeśli ustawi je w siedmiu równych rządach, zostanie 1 pazurek.
+
+\textbf{Pytanie:} Jaka jest najmniejsza liczba pazurków $n$, spełniająca wszystkie warunki?
+
+\vspace{0.8cm}
+
+% DZIEŃ 2 - 2 GRUDNIA
+\subsection*{Dzień 2 (2 grudnia) - Choinka}
+
+Choinka ma kształt stożka o wysokości $h = 2$ m i promieniu podstawy $r = 0.6$ m. Pień choinki to walec o wysokości $h_p = 0.4$ m i promieniu $r_p = 0.08$ m.
+
+\textbf{Pytanie:} Oblicz:
+\begin{enumerate}
+    \item[(a)] Objętość całej choinki (stożek + walec)
+    \item[(b)] Pole powierzchni bocznej stożka (do pomalowania zieloną farbą)
+    \item[(c)] Jaki procent całkowitej objętości stanowi pień?
+\end{enumerate}
+
+\vspace{0.8cm}
+
+% DZIEŃ 3 - 3 GRUDNIA
+\subsection*{Dzień 3 (3 grudnia) - Bombki na Choinkę}
+
+Renifer Mikołaja rozrabia bombki na choinkę. Ma 24 bombki czerwone i 36 bombek srebrnych. Chce podzielić wszystkie bombki na jednakowe paczuszki (każda paczuszka ma tę samą liczbę bombek czerwonych i tę samą liczbę bombek srebrnych).
+
+\textbf{Pytanie:} 
+\begin{enumerate}
+    \item[(a)] Jaka jest maksymalna liczba paczuszek, które można przygotować?
+    \item[(b)] Ile bombek każdego koloru będzie w jednej paczuszce?
+    \item[(c)] Jaki jest stosunek bombek czerwonych do srebrnych w całości?
+\end{enumerate}
+
+\vspace{0.8cm}
+
+% DZIEŃ 4 - 4 GRUDNIA
+\subsection*{Dzień 4 (4 grudnia) - Łańcuch Świetlny}
+
+Mikołaj wieszą łańcuch świetlny na choinkę. Łańcuch ma punkty świetlne w równych odstępach. Liczba żarówek w łańcuchu długości $k$ metrów wyraża się wzorem: $f(k) = k^2 + 7k + 10$. 
+
+\textbf{Pytanie:} 
+\begin{enumerate}
+    \item[(a)] Rozłóż wzór $f(k) = k^2 + 7k + 10$ na czynniki
+    \item[(b)] Sprawdź ile żarówek będzie w łańcuchu o długości 3 m
+    \item[(c)] Dla ilu metrów długości łańcucha będzie dokładnie 72 żarówki?
+\end{enumerate}
+
+\vspace{0.8cm}
+
+% DZIEŃ 5 - 5 GRUDNIA
+\subsection*{Dzień 5 (5 grudnia) - Prezenty w Prezentach}
+
+Pod choinką leży $m$ dużych pudełek z prezentami. W każdym pudełku jest 8 średnich pudełek. W każdym średnim pudełku są 4 małe pudełka. W każdym małym pudełku jest 1 czekoladka.
+
+\textbf{Pytanie:}
+\begin{enumerate}
+    \item[(a)] Wykaż, że całkowita liczba wszystkich pudełek (bez czekoladek) wynosi $m(8 + 8 \cdot 4 + 8 \cdot 4) = 40m$
+    \item[(b)] Dla $m = 2$, jaka jest reszta z dzielenia liczby wszystkich pudełek przez 5?
+    \item[(c)] Jakie najmniejsze $m$ sprawia, że liczba czekoladek przewyższa 500?
+\end{enumerate}
+
+\vspace{0.8cm}
+
+% DZIEŃ 6 - 6 GRUDNIA
+\subsection*{Dzień 6 (6 grudnia) - Święty Mikołaj i Obraz}
+
+Święty Mikołaj ma obraz o wymiarach $a$ cm na $b$ cm. Wymiary spełniają warunki:
+$$\log_2(a) + \log_2(b) = 8 \quad \text{oraz} \quad a + b = 320$$
+
+\textbf{Pytanie:}
+\begin{enumerate}
+    \item[(a)] Rozwiąż układ równań i znajdź wymiary obrazu
+    \item[(b)] Oblicz obwód i pole powierzchni obrazu
+    \item[(c)] Czy jest to prostokąt złoty (stosunek boków = złota liczba)?
+\end{enumerate}
+
+\vspace{0.8cm}
+
+% DZIEŃ 7 - 7 GRUDNIA
+\subsection*{Dzień 7 (7 grudnia) - Reniferzy Mikołaja}
+
+Trzej reniferzy ciągną sanie z prezentami w tempach pracy. Pierwszy renifer zaciągnąłby całą trasę samotnie w 6 godzin, drugi w 9 godzin, trzeci w 18 godzin. Wszyscy pracują razem jednocześnie.
+
+\textbf{Pytanie:}
+\begin{enumerate}
+    \item[(a)] W jakim czasie trzej reniferzy razem zaciągną sanie do mety?
+    \item[(b)] Jaki procent trasy pociągnie każdy renifer?
+    \item[(c)] Jeśli czwarty renifer potrafił zaciągnąć sanie w 36 godzin, jak by się zmieniła całkowita praca razem?
+\end{enumerate}
+
+\vspace{0.8cm}
+
+% DZIEŃ 8 - 8 GRUDNIA
+\subsection*{Dzień 8 (8 grudnia) - Pozytywka Mikołaja}
+
+Pozytywka Mikołaja gra melodię, zmieniając wysokość co sekundę. Po pierwszej sekundzie gra notę o częstotliwości 440 Hz. Co sekundę częstotliwość zmienia się według ciągu geometrycznego ze wspólnym ilorazem $q = \sqrt[12]{2}$ (stosunkiem półtonu muzycznego).
+
+\textbf{Pytanie:}
+\begin{enumerate}
+    \item[(a)] Jaka będzie częstotliwość nuty po 12 sekundach?
+    \item[(b)] Po ilu sekundach częstotliwość przekroczy 880 Hz (oktawa wyższa)?
+    \item[(c)] Jaka jest suma częstotliwości przez pierwsze 12 sekund?
+\end{enumerate}
+
+\vspace{0.8cm}
+
+% DZIEŃ 9 - 9 GRUDNIA
+\subsection*{Dzień 9 (9 grudnia) - Płatek Śniegu}
+
+Płatek śniegu ma kształt fraktala Kocha. Początkowy płatek to trójkąt równoboczny o boku $a = 1$ cm. W każdej iteracji, każdy odcinek dzielony jest na trzy równe części, a środkowa część zastępowana jest dwoma odcinkami o długości $1/3$ pierwotnego odcinka.
+
+\textbf{Pytanie:}
+\begin{enumerate}
+    \item[(a)] Jaki jest obwód płatka po 1, 2, 3 iteracjach?
+    \item[(b)] Jaka będzie wartość graniczna obwodu, gdy liczba iteracji dąży do nieskończoności?
+    \item[(c)] Wykaż, że obwód rośnie geometrycznie w każdej iteracji
+\end{enumerate}
+
+\vspace{0.8cm}
+
+% DZIEŃ 10 - 10 GRUDNIA
+\subsection*{Dzień 10 (10 grudnia) - Choinka i Światła}
+
+Na choinkę zawieszono żarówki w spirali. Promień żarówki $n$-tej wyraża się wzorem: $r(n) = 0.5 + 0.1n$ cm, gdzie $n = 1, 2, 3, \ldots, 20$.
+
+\textbf{Pytanie:}
+\begin{enumerate}
+    \item[(a)] Oblicz sumę promieni pierwszych 20 żarówek
+    \item[(b)] Jaki jest średni promień wszystkich żarówek?
+    \item[(c)] Jaka jest suma objętości wszystkich żarówek (jako kul)?
+\end{enumerate}
+
+\vspace{0.8cm}
+
+% DZIEŃ 11 - 11 GRUDNIA
+\subsection*{Dzień 11 (11 grudnia) - Paczuszka Mikołaja}
+
+Paczuszka Mikołaja ma kształt sześcianu o krawędzi 20 cm. Mikołaj opakował ją makulaturą ochronną na całej powierzchni. Następnie złożył paczkę w pół (cięcie równoległe do ściany) w trzech kierunkach (równolegle do każdej osi).
+
+\textbf{Pytanie:}
+\begin{enumerate}
+    \item[(a)] Jaka jest powierzchnia makulatury potrzebna do opakowania całej paczki?
+    \item[(b)] Jaka będzie całkowita objętość wszystkich ośmiu mniejszych paczuszek?
+    \item[(c)] O ile procent zmniejszyła się objętość każdej mniejszej paczuszki?
+\end{enumerate}
+
+\vspace{0.8cm}
+
+% DZIEŃ 12 - 12 GRUDNIA
+\subsection*{Dzień 12 (12 grudnia) - Patrole Aniołów}
+
+Dwanaście aniołów patroluje niebo przed Bożym Narodzeniem. Każdy anioł ma trasę kołową o różnych średnicach: anioł $k$-ty ma trasę o promieniu $R_k = 100k$ metrów, gdzie $k = 1, 2, \ldots, 12$.
+
+\textbf{Pytanie:}
+\begin{enumerate}
+    \item[(a)] Oblicz sumę obwodów wszystkich tras
+    \item[(b)] Jaka jest średnia długość trasy jednego aniola?
+    \item[(c)] Wykaż, że suma obwodów wynosi $200\pi \cdot \frac{12 \cdot 13}{2}$
+\end{enumerate}
+
+\vspace{0.8cm}
+
+% DZIEŃ 13 - 13 GRUDNIA
+\subsection*{Dzień 13 (13 grudnia) - Liczba Szczęścia}
+
+Liczba szczęścia dla prezentu to taka liczba całkowita $n$, która spełnia:
+- Reszta z dzielenia $n$ przez 2 wynosi 1
+- Reszta z dzielenia $n$ przez 3 wynosi 1
+- Reszta z dzielenia $n$ przez 5 wynosi 1
+- Reszta z dzielenia $n$ przez 7 wynosi 1
+
+\textbf{Pytanie:}
+\begin{enumerate}
+    \item[(a)] Znajdź najmniejszą liczbę szczęścia większą od 1
+    \item[(b)] Wykaż, że wszystkie liczby szczęścia dają się zapisać w postaci $210k + 1$
+    \item[(c)] Ile liczb szczęścia jest mniejszych od 1000?
+\end{enumerate}
+
+\vspace{0.8cm}
+
+% DZIEŃ 14 - 14 GRUDNIA
+\subsection*{Dzień 14 (14 grudnia) - Choinkowe Pierścienie}
+
+Choinka ma kształt złożony z trzech stożków ułożonych na sobie. Pierwszy (dolny) stożek ma wysokość $h_1 = 3$ m i promień podstawy $r_1 = 2$ m. Drugi stożek ma wysokość $h_2 = 2$ m i promień $r_2 = 1.4$ m. Trzeci stożek ma wysokość $h_3 = 1$ m i promień $r_3 = 0.7$ m.
+
+\textbf{Pytanie:}
+\begin{enumerate}
+    \item[(a)] Oblicz całkowitą objętość choinki
+    \item[(b)] Oblicz pole powierzchni bocznej każdego stożka (do pomalowania)
+    \item[(c)] Jaki stosunek mają objętości pierwszy do drugiego do trzeciego stożka?
+\end{enumerate}
+
+\vspace{0.8cm}
+
+% DZIEŃ 15 - 15 GRUDNIA
+\subsection*{Dzień 15 (15 grudnia) - Gwiazda Betlejemska}
+
+Gwiazda Betlejemska ma kształt pięciogwiazdki foremnej. Każde ramię gwiazdy jest trójkątem równoramiennym o wysokości 10 cm. Długość każdego boku bocznego ramienia wynosi 7 cm.
+
+\textbf{Pytanie:}
+\begin{enumerate}
+    \item[(a)] Oblicz pole powierzchni całej gwiazdy
+    \item[(b)] Jaki jest obwód zewnętrzny gwiazdy?
+    \item[(c)] Jeśli gwiazda ma grubość 0.5 cm, jaka jest jej objętość (jako bryła)?
+\end{enumerate}
+
+\vspace{0.8cm}
+
+% DZIEŃ 16 - 16 GRUDNIA
+\subsection*{Dzień 16 (16 grudnia) - Ścieżka Czterech Reniferów}
+
+Cztery renifery poruszają się po prostych ścieżkach ze stałymi prędkościami. Pierwszy renifer: 15 km/h przez 4 godziny. Drugi renifer: 12 km/h przez 5 godzin. Trzeci renifer: 18 km/h przez 3 godziny. Czwarty renifer: 20 km/h przez 2.5 godziny.
+
+\textbf{Pytanie:}
+\begin{enumerate}
+    \item[(a)] Oblicz dystans przebiegły przez każdego renifera
+    \item[(b)] Jaki jest średni dystans przebiegły przez jednego renifera?
+    \item[(c)] Wykaż, że średnia prędkość wszystkich reniferów wynosi 15 km/h
+\end{enumerate}
+
+\vspace{0.8cm}
+
+% DZIEŃ 17 - 17 GRUDNIA
+\subsection*{Dzień 17 (17 grudnia) - Skrzynia Prezentów}
+
+Skrzynia prezentów Mikołaja ma kształt prostopadłościanu. Długość skrzyni jest 2 razy większa od szerokości, a wysokość jest o 0.5 m mniejsza od szerokości. Objętość skrzyni wynosi 20 m³.
+
+\textbf{Pytanie:}
+\begin{enumerate}
+    \item[(a)] Oblicz wymiary skrzyni
+    \item[(b)] Ile metrów taśmy dekoracyjnej potrzebujesz do udekorowania wszystkich krawędzi?
+    \item[(c)] Jakie jest pole powierzchni całkowitej skrzyni?
+\end{enumerate}
+
+\vspace{0.8cm}
+
+% DZIEŃ 18 - 18 GRUDNIA
+\subsection*{Dzień 18 (18 grudnia) - Funkcja Pochodnej Prezentu}
+
+Masa prezentu (w kg) zmienia się w zależności od czasu podczas dostawy. Masa wyraża się funkcją:
+$$m(t) = \frac{t^3}{3} - 2t^2 + 5t + 10$$
+gdzie $t$ jest czasem w godzinach ($0 \le t \le 5$).
+
+\textbf{Pytanie:}
+\begin{enumerate}
+    \item[(a)] Oblicz pochodną funkcji $m'(t)$
+    \item[(b)] W którym momencie czasu masa osiąga maksimum?
+    \item[(c)] Jaka jest średnia prędkość zmian masy w całym przedziale czasowym?
+\end{enumerate}
+
+\vspace{0.8cm}
+
+% DZIEŃ 19 - 19 GRUDNIA
+\subsection*{Dzień 19 (19 grudnia) - Całka Ciepła Świąt}
+
+Temperatura w domu podczas Wigilii wyraża się funkcją:
+$$T(x) = 20 + 5\sin\left(\frac{\pi x}{12}\right)$$
+gdzie $x$ jest czasem w godzinach od północy ($0 \le x \le 24$).
+
+\textbf{Pytanie:}
+\begin{enumerate}
+    \item[(a)] Oblicz średnią temperaturę w domu przez cały dzień
+    \item[(b)] W którym momencie temperatura jest maksymalna?
+    \item[(c)] Oblicz całkę $\int_0^{24} T(x) \, dx$ (całkowite "ciepło" dnia)
+\end{enumerate}
+
+\vspace{0.8cm}
+
+% DZIEŃ 20 - 20 GRUDNIA
+\subsection*{Dzień 20 (20 grudnia) - Łańcuch Papierowy}
+
+Papierowe łańcuchy na choinkę są robione z pasków papieru. Każdy pasek ma długość 20 cm. Gdy owiniesz pasek w pętlę i połączyć z następnym paskiem, utworzy się ogniwo łańcucha. Długość pojedynczego ogniwa wynosi 18 cm.
+
+\textbf{Pytanie:}
+\begin{enumerate}
+    \item[(a)] Jaką długość będzie miał łańcuch z 50 ogniw?
+    \item[(b)] Ile pasków papieru potrzebnych jest do stworzenia łańcucha o długości 5 metrów?
+    \item[(c)] Jaki jest stosunek długości pasków użytych do ostatecznej długości łańcucha?
+\end{enumerate}
+
+\vspace{0.8cm}
+
+% DZIEŃ 21 - 21 GRUDNIA
+\subsection*{Dzień 21 (21 grudnia) - Bombki i Grawitacja}
+
+Bombka choinkowa opada z półki o wysokości $h = 2$ m. Prędkość bombki w funkcji czasu wynosi:
+$$v(t) = gt = 10t \text{ m/s}$$
+gdzie $g = 10$ m/s² (przyspieszenie grawitacyjne).
+
+\textbf{Pytanie:}
+\begin{enumerate}
+    \item[(a)] W jakim czasie bombka spadnie na podłogę?
+    \item[(b)] Jaka będzie prędkość bombki w momencie uderzenia?
+    \item[(c)] Jaką drogę przebędzie bombka w ostatniej sekundzie spadania?
+\end{enumerate}
+
+\vspace{0.8cm}
+
+% DZIEŃ 22 - 22 GRUDNIA
+\subsection*{Dzień 22 (22 grudnia) - Kombinacje Dekoracji}
+
+Mikołaj ma 10 różnych ozdób do choinki (bombki, dzwonki, łańcuchy). Chce wybrać 5 ozdób do przywieszenia na górze choinki, gdzie kolejność się liczy (bo każda będzie w innym miejscu).
+
+\textbf{Pytanie:}
+\begin{enumerate}
+    \item[(a)] Na ile sposobów można wybrać i ułożyć 5 ozdób z 10?
+    \item[(b)] Jeśli Mikołaj chce, aby bombki zawsze były pierwsze, ile będzie wariantów?
+    \item[(c)] Jakie jest prawdopodobieństwo, że losowo wybrana sekwencja 5 ozdób będzie zaczynać się bombką, jeśli mamy 7 bombek i 3 inne ozdoby?
+\end{enumerate}
+
+\vspace{0.8cm}
+
+% DZIEŃ 23 - 23 GRUDNIA
+\subsection*{Dzień 23 (23 grudnia) - Ciąg Prezentu}
+
+Liczba prezentów, które Mikołaj rozda każdego dnia przed Bożym Narodzeniem tworzy ciąg arytmetyczny. Dnia 20 grudnia rozda 10 prezentów, dnia 21 grudnia rozda 14 prezentów, dnia 22 grudnia rozda 18 prezentów.
+
+\textbf{Pytanie:}
+\begin{enumerate}
+    \item[(a)] Jaka jest różnica ciągu i jego wzór ogólny?
+    \item[(b)] Ile prezentów rozda Mikołaj dnia 24 grudnia?
+    \item[(c)] Ile łącznie prezentów rozda przez 5 dni (od 20 do 24 grudnia)?
+\end{enumerate}
+
+\vspace{0.8cm}
+
+% DZIEŃ 24 - 24 GRUDNIA - WIGILIA
+\subsection*{Dzień 24 (24 grudnia) - Opłatek i Łamania}
+
+Przy wigilijnym stole usiadło $n$ osób. Każda osoba łamie się opłatkiem z każdą inną osobą dokładnie raz. Relacja łamania się opłatkiem jest symetryczna: jeśli osoba A łamie się z osobą B, to osoba B też łamie się z osobą A. Łącznie było 66 łamań opłatkiem.
+
+\textbf{Pytanie:}
+\begin{enumerate}
+    \item[(a)] Napisz równanie wyrażające liczbę łamań jako kombinację
+    \item[(b)] Rozwiąż równanie i znajdź $n$
+    \item[(c)] Wykaż, że liczba łamań wynosi $\binom{n}{2} = \frac{n(n-1)}{2}$
+\end{enumerate}
+
+\vspace{1cm}
+
+% ZAKOŃCZENIE
+\newpage
+\section*{Odpowiedzi i Wskazówki}
+
+Odpowiedzi znajdują się w osobnym dokumencie. Każde zadanie warte jest do 10 punktów. Łącznie do zdobycia: 240 punktów.
+
+\vspace{1cm}
+
+\textit{Viel Spaß beim Adventskalender! Powodzenia w rozwiązywaniu zadań! ��✨}
+
+\end{document}

@@ -240,12 +240,61 @@ function buildPayload(task, overrides = {}) {
     points: task.points,
     is_published: task.is_published,
     content: task.content,
-    correct_answer: Number(solution.correct_answer),
+    correct_answer: solution.correct_answer,
+    answer_points: task.answer_points,
     tolerance: solution.tolerance ?? null,
     hint: solution.hint ?? null,
     explanation: solution.explanation ?? null,
     ...overrides,
   };
+}
+
+function renderAnswerEditor(container, count, answers = [], points = []) {
+  container.replaceChildren();
+  for (let i = 0; i < count; i++) {
+    const row = document.createElement('div');
+    row.className = 'form-row';
+    const answerLabel = count === 1 ? 'Poprawna odpowiedź' : `Poprawna odpowiedź podpunktu ${'abc'[i]})`;
+    const pointsLabel = count === 1 ? 'Punkty za odpowiedź' : `Punkty za podpunkt ${'abc'[i]})`;
+    for (const [kind, title, value] of [
+      ['value', answerLabel, answers[i] ?? ''],
+      ['points', pointsLabel, points[i] ?? ''],
+    ]) {
+      const field = document.createElement('fieldset');
+      field.className = 'form-group';
+      const fieldLabel = document.createElement('label');
+      const input = document.createElement('input');
+      input.id = `${container.id}-${kind}-${i}`;
+      input.className = `answer-${kind}`;
+      input.type = 'number';
+      input.step = kind === 'points' ? '1' : 'any';
+      if (kind === 'points') input.min = '0';
+      input.required = true;
+      input.value = value;
+      fieldLabel.htmlFor = input.id;
+      fieldLabel.textContent = title;
+      field.append(fieldLabel, input);
+      row.append(field);
+    }
+    container.append(row);
+  }
+}
+
+function readAnswerEditor(container, totalPoints) {
+  const answerInputs = [...container.querySelectorAll('.answer-value')];
+  const pointInputs = [...container.querySelectorAll('.answer-points')];
+  const answers = answerInputs.map(input => input.value === '' ? NaN : Number(input.value));
+  const points = pointInputs.map(input => input.value === '' ? NaN : Number(input.value));
+  if (answers.length < 1 || answers.length > 3 || answers.some(value => !Number.isFinite(value))) {
+    throw new Error('Każda poprawna odpowiedź musi być liczbą.');
+  }
+  if (!Number.isSafeInteger(totalPoints) || totalPoints < 1 ||
+      points.length !== answers.length ||
+      points.some(value => !Number.isSafeInteger(value) || value < 0) ||
+      points.reduce((sum, value) => sum + value, 0) !== totalPoints) {
+    throw new Error('Punkty podpunktów muszą być liczbami całkowitymi i sumować się do puli zadania.');
+  }
+  return { answers, points };
 }
 
 async function toggleTaskPublish(task) {
@@ -276,6 +325,13 @@ function setupFormHandlers() {
   const taskForm = document.getElementById('task-form');
   const addTaskBtn = document.getElementById('add-task-btn');
   const closeModalBtn = document.getElementById('close-modal-btn');
+  document.getElementById('task-part-count').addEventListener('change', (event) => {
+    const container = document.getElementById('task-answers');
+    const answers = [...container.querySelectorAll('.answer-value')].map(input => input.value);
+    const points = [...container.querySelectorAll('.answer-points')].map(input => input.value);
+    const count = Number(event.target.value);
+    renderAnswerEditor(container, count, answers, points);
+  });
 
   addTaskBtn?.addEventListener('click', () => openTaskModal());
   
@@ -363,7 +419,11 @@ async function openTaskModal(task = null, day = null) {
     
     const solution = task.solution || {};
     document.getElementById('task-content').value = task.content?.prompt || '';
-    document.getElementById('task-correct-answer').value = solution.correct_answer ?? '';
+    const answers = Array.isArray(solution.correct_answer)
+      ? solution.correct_answer : [solution.correct_answer ?? ''];
+    const points = task.answer_points ?? [task.points];
+    document.getElementById('task-part-count').value = String(points.length);
+    renderAnswerEditor(document.getElementById('task-answers'), points.length, answers, points);
     document.getElementById('task-tolerance').value = solution.tolerance ?? '';
     document.getElementById('task-hint').value = solution.hint?.text || '';
     document.getElementById('task-explanation').value = solution.explanation?.text || '';
@@ -373,6 +433,7 @@ async function openTaskModal(task = null, day = null) {
     form.dataset.taskId = '';
     document.getElementById('task-day').disabled = false;
     form.reset();
+    renderAnswerEditor(document.getElementById('task-answers'), 1, [''], [1]);
     if (day) {
       document.getElementById('task-day').value = day;
     }
@@ -395,11 +456,9 @@ async function saveTask(form) {
       return;
     }
 
-    const correctAnswer = parseFloat(form.elements['correct_answer'].value);
-    if (!Number.isFinite(correctAnswer)) {
-      showToast('Poprawna odpowiedź musi być liczbą', 'error');
-      return;
-    }
+    const { answers, points: answerPoints } = readAnswerEditor(
+      document.getElementById('task-answers'), Number(form.elements['points'].value)
+    );
 
     const toleranceRaw = form.elements['tolerance'].value;
     const tolerance = toleranceRaw === '' ? null : parseFloat(toleranceRaw);
@@ -422,7 +481,8 @@ async function saveTask(form) {
       points: parseInt(form.elements['points'].value, 10),
       is_published: form.elements['is_published'].checked,
       content: { prompt: form.elements['content'].value },
-      correct_answer: correctAnswer,
+      correct_answer: answers.length === 1 ? answers[0] : answers,
+      answer_points: answerPoints,
       tolerance,
       hint: hint ? { text: hint } : null,
       explanation: explanation ? { text: explanation } : null,
@@ -477,12 +537,17 @@ async function loadSolutionForm(taskId) {
     document.getElementById('solution-task-id').value = taskId;
 
     if (solution) {
-      document.getElementById('solution-answer').value = solution.correct_answer ?? '';
+      const answers = Array.isArray(solution.correct_answer)
+        ? solution.correct_answer : [solution.correct_answer ?? ''];
+      const points = task.answer_points ?? [task.points];
+      renderAnswerEditor(document.getElementById('solution-answers'), points.length, answers, points);
       document.getElementById('solution-tolerance').value = solution.tolerance ?? '';
       document.getElementById('solution-explanation').value = solution.explanation?.text || '';
       document.getElementById('solution-hint').value = solution.hint?.text || '';
     } else {
       document.getElementById('solution-form').reset();
+      renderAnswerEditor(document.getElementById('solution-answers'), 1, [''], [task.points]);
+      document.getElementById('solution-task-id').value = taskId;
     }
 
     editor.hidden = false;
@@ -510,16 +575,13 @@ async function saveSolution(form) {
       return;
     }
 
-    const correctAnswer = parseFloat(form.elements['correct_answer'].value);
+    const { answers, points: answerPoints } = readAnswerEditor(
+      document.getElementById('solution-answers'), task.points
+    );
     const toleranceRaw = form.elements['tolerance'].value;
     const tolerance = toleranceRaw === '' ? null : parseFloat(toleranceRaw);
     const explanationText = form.elements['explanation'].value.trim();
     const hintText = form.elements['hint'].value.trim();
-
-    if (!Number.isFinite(correctAnswer)) {
-      showToast('Odpowiedź musi być liczbą', 'error');
-      return;
-    }
 
     if (tolerance !== null && (!Number.isFinite(tolerance) || tolerance < 0)) {
       showToast('Tolerancja musi być liczbą nieujemną', 'error');
@@ -529,7 +591,8 @@ async function saveSolution(form) {
     await callFunction('manage-tasks-ts', {
       action: 'save',
       payload: buildPayload(task, {
-        correct_answer: correctAnswer,
+        correct_answer: answers.length === 1 ? answers[0] : answers,
+        answer_points: answerPoints,
         tolerance,
         hint: hintText ? { text: hintText } : null,
         explanation: explanationText ? { text: explanationText } : null,

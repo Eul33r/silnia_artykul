@@ -18,10 +18,16 @@ const dialogDescription = document.querySelector('#dialogDescription');
 const dialogMeta = document.querySelector('#dialogMeta');
 const taskContent = document.querySelector('#taskContent');
 const taskContentError = document.querySelector('#taskContentError');
+const answerForm = document.querySelector('#answerForm');
+const answerFields = document.querySelector('#answerFields');
+const answerStatus = document.querySelector('#answerStatus');
+const submitAnswers = document.querySelector('#submitAnswers');
 
 let calendarDays = [];
 let contentRender = Promise.resolve();
 let contentRequest = 0;
+let currentDay = null;
+let submitting = false;
 
 logoutButton.addEventListener('click', logout);
 dialogClose.addEventListener('click', () => dialog.close());
@@ -87,6 +93,7 @@ function renderCalendar(days) {
 
 function showDay(day) {
   const request = ++contentRequest;
+  currentDay = day;
   dialogTitle.textContent = day.title || `Dzień ${day.day_number}`;
   dialogDescription.textContent = day.progress?.is_completed
     ? 'Gratulacje! To wyzwanie masz już ukończone.'
@@ -107,6 +114,7 @@ function showDay(day) {
 
   taskContent.hidden = true;
   taskContentError.textContent = '';
+  setupAnswerForm(day);
   dialog.showModal();
 
   contentRender = contentRender.then(async () => {
@@ -151,6 +159,111 @@ function showDay(day) {
     }
   });
 }
+
+function setupAnswerForm(day) {
+  answerFields.replaceChildren();
+  answerStatus.textContent = '';
+  answerStatus.classList.remove('is-error');
+  answerForm.hidden = true;
+  submitAnswers.disabled = submitting;
+  if (day.answer_type !== 'numeric' || !day.task_id ||
+      !Array.isArray(day.answer_points) || day.answer_points.length < 1 ||
+      day.answer_points.length > 3) {
+    answerStatus.textContent = 'Formularz odpowiedzi nie jest dostępny dla tego zadania.';
+    answerStatus.classList.add('is-error');
+    answerForm.hidden = false;
+    submitAnswers.disabled = true;
+    return;
+  }
+
+  day.answer_points.forEach((points, index) => {
+    const field = document.createElement('div');
+    field.className = 'answer-field';
+    const label = document.createElement('label');
+    const input = document.createElement('input');
+    const result = document.createElement('span');
+    input.id = `answer-${index}`;
+    input.type = 'text';
+    input.inputMode = 'decimal';
+    input.required = true;
+    input.autocomplete = 'off';
+    label.htmlFor = input.id;
+    label.textContent = `${day.answer_points.length === 1 ? 'Odpowiedź' : `Podpunkt ${'abc'[index]})`} (${points} pkt)`;
+    result.className = 'answer-field__result';
+    result.id = `answer-result-${index}`;
+    input.setAttribute('aria-describedby', result.id);
+    result.textContent = day.progress?.correct_parts?.[index] ? 'Wcześniej zaliczono.' : '';
+    field.append(label, input, result);
+    answerFields.append(field);
+  });
+  answerForm.hidden = false;
+}
+
+answerForm.addEventListener('submit', async (event) => {
+  event.preventDefault();
+  if (submitting || !currentDay) return;
+  const day = currentDay;
+  const request = contentRequest;
+  const inputs = [...answerFields.querySelectorAll('input')];
+  const answers = inputs.map((input) => {
+    const value = input.value.trim();
+    return /^[+-]?(?:\d+(?:[.,]\d*)?|[.,]\d+)(?:e[+-]?\d+)?$/i.test(value)
+      ? Number(value.replace(',', '.')) : NaN;
+  });
+  if (answers.length !== day.answer_points.length || answers.some(value => !Number.isFinite(value))) {
+    answerStatus.textContent = 'Wpisz liczbę w każdym polu odpowiedzi.';
+    answerStatus.classList.add('is-error');
+    return;
+  }
+
+  submitting = true;
+  submitAnswers.disabled = true;
+  answerStatus.classList.remove('is-error');
+  answerStatus.textContent = 'Sprawdzanie odpowiedzi…';
+  try {
+    const { data, error } = await supabase.functions.invoke('submit-answers', {
+      body: { task_id: day.task_id, answers }
+    });
+    if (error) throw error;
+    if (!data || !Array.isArray(data.correct) || !Array.isArray(data.correct_parts) ||
+        data.correct.length !== answers.length || data.correct_parts.length !== answers.length ||
+        data.correct.some(value => typeof value !== 'boolean') ||
+        data.correct_parts.some(value => typeof value !== 'boolean') ||
+        typeof data.is_completed !== 'boolean' || !Number.isInteger(data.best_points) ||
+        !Number.isInteger(data.attempts_count)) {
+      throw new Error('Nieoczekiwany format wyniku.');
+    }
+
+    day.progress = {
+      attempts_count: data.attempts_count,
+      is_completed: data.is_completed,
+      best_points: data.best_points,
+      completed_at: data.completed_at,
+      correct_parts: data.correct_parts
+    };
+    renderCalendar(calendarDays);
+    if (request === contentRequest && dialog.open) {
+      answerFields.querySelectorAll('.answer-field__result').forEach((result, index) => {
+        result.textContent = data.correct[index]
+          ? 'Poprawna odpowiedź — zaliczono.'
+          : data.correct_parts[index] ? 'Niepoprawna odpowiedź — podpunkt zaliczony wcześniej.' : 'Niepoprawna odpowiedź.';
+      });
+      answerStatus.textContent = `${data.is_completed ? 'Zadanie ukończone. ' : ''}Zdobyte punkty: ${data.best_points} / ${day.points}.`;
+      if (data.is_completed) dialogDescription.textContent = 'Gratulacje! To wyzwanie masz już ukończone.';
+    }
+  } catch (error) {
+    console.error('Błąd sprawdzania odpowiedzi:', error);
+    if (request === contentRequest && dialog.open) {
+      answerStatus.textContent = 'Nie udało się sprawdzić odpowiedzi. Spróbuj ponownie.';
+      answerStatus.classList.add('is-error');
+    }
+  } finally {
+    submitting = false;
+    if (currentDay?.answer_type === 'numeric' && currentDay.task_id && answerFields.children.length) {
+      submitAnswers.disabled = false;
+    }
+  }
+});
 
 async function loadCalendar() {
   setStatus('Pobieranie kalendarza…');

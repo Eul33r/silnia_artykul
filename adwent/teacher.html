@@ -195,18 +195,6 @@
 
             <input type="hidden" id="task-answer-type" name="answer_type" value="numeric">
 
-            <div class="form-row">
-              <fieldset class="form-group">
-                <label for="task-correct-answer">Poprawna odpowiedź (liczba)</label>
-                <input type="number" id="task-correct-answer" name="correct_answer" step="any" required>
-              </fieldset>
-
-              <fieldset class="form-group">
-                <label for="task-tolerance">Tolerancja (opcjonalnie)</label>
-                <input type="number" id="task-tolerance" name="tolerance" step="any" min="0">
-              </fieldset>
-            </div>
-
             <fieldset class="form-group">
               <label for="task-points">Punkty</label>
               <input 
@@ -216,6 +204,20 @@
                 min="1" 
                 value="1" 
                 required>
+            </fieldset>
+
+            <fieldset class="form-group">
+              <label for="task-part-count">Liczba odpowiedzi</label>
+              <select id="task-part-count">
+                <option value="1">Jedna</option>
+                <option value="2">Dwie: a), b)</option>
+                <option value="3">Trzy: a), b), c)</option>
+              </select>
+            </fieldset>
+            <div id="task-answers"></div>
+            <fieldset class="form-group">
+              <label for="task-tolerance">Tolerancja dla każdej odpowiedzi (opcjonalnie)</label>
+              <input type="number" id="task-tolerance" name="tolerance" step="any" min="0">
             </fieldset>
 
             <fieldset class="form-group">
@@ -285,25 +287,17 @@
           <form id="solution-form" class="solution-form">
             <input type="hidden" id="solution-task-id" name="task_id">
 
-            <fieldset class="form-group">
-              <label for="solution-answer">Poprawna odpowiedź</label>
-              <input 
-                type="text" 
-                id="solution-answer" 
-                name="correct_answer" 
-                placeholder="Poprawna odpowiedź" 
-                required>
-            </fieldset>
+            <div id="solution-answers"></div>
+            <small>Liczbę odpowiedzi i łączną pulę punktów zmienisz w edycji zadania.</small>
 
             <fieldset class="form-group">
-              <label for="solution-tolerance">Tolerancja (dla liczb)</label>
+              <label for="solution-tolerance">Tolerancja dla każdej odpowiedzi (opcjonalnie)</label>
               <input 
                 type="number" 
                 id="solution-tolerance" 
                 name="tolerance" 
                 placeholder="np. 0.01" 
-                step="0.01">
-              <small>Pozostaw puste dla odpowiedzi tekstowych</small>
+                step="any" min="0">
             </fieldset>
 
             <fieldset class="form-group">

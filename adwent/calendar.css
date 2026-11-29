@@ -145,6 +145,18 @@ h2 { margin-bottom: 0; font-family: Georgia, "Times New Roman", serif; font-size
 .task-content img { max-width: 100%; height: auto; }
 .task-content mjx-container[display="true"] { overflow-x: auto; overflow-y: hidden; }
 .day-dialog .task-content-error { color: #ffb4a9; }
+.answer-form { margin-top: 24px; padding-top: 18px; border-top: 1px solid var(--line); text-align: left; }
+.answer-form h3 { margin: 0 0 8px; color: var(--gold-light); font-size: 16px; }
+.answer-field { display: grid; gap: 6px; margin: 14px 0; font-size: 13px; }
+.answer-field input {
+  width: 100%; padding: 10px 12px; border: 1px solid var(--line); border-radius: 8px;
+  color: var(--text); background: #101a32; font: inherit;
+}
+.answer-field input:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
+.answer-field__result { color: var(--muted); font-size: 12px; }
+.answer-form .button:disabled { cursor: wait; opacity: .6; transform: none; }
+.day-dialog #answerStatus { margin: 12px 0 0; }
+.day-dialog #answerStatus.is-error { color: #ffb4a9; }
 
 @media (max-width: 760px) {
   .calendar-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }

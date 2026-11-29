@@ -140,6 +140,8 @@ Deno.serve(async (req: Request) => {
                     category,
                     difficulty,
                     points,
+                    answer_type,
+                    answer_points,
                     content
                 `)
                 .eq('edition_id', edition.id)
@@ -167,7 +169,8 @@ Deno.serve(async (req: Request) => {
                         attempts_count,
                         is_completed,
                         best_points,
-                        completed_at
+                        completed_at,
+                        correct_parts
                     `)
                     .eq('user_id', user.id)
                     .in('task_id', taskIds);
@@ -225,10 +228,13 @@ Deno.serve(async (req: Request) => {
             return {
                 day_number: dayNumber,
                 is_open: true,
+                task_id: task.id,
                 title: task.title,
                 category: task.category,
                 difficulty: task.difficulty,
                 points: task.points,
+                answer_type: task.answer_type,
+                answer_points: task.answer_points,
                 content: task.content,
 
                 progress: {
@@ -236,6 +242,7 @@ Deno.serve(async (req: Request) => {
                     is_completed: progress?.is_completed ?? false,
                     best_points: progress?.best_points ?? 0,
                     completed_at: progress?.completed_at ?? null,
+                    correct_parts: progress?.correct_parts ?? [],
                 },
             };
         });
