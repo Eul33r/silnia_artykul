@@ -73,6 +73,18 @@ W kalendarzu widzisz 24 pola (dni):
 | **Punkty** | 2 | Ile punktów za poprawną odpowiedź? |
 | **Treść zadania** | Rozwiąż: x² + 2x - 3 = 0 | Pełne zadanie (możesz wpisać HTML) |
 
+Treść może zawierać HTML oraz wzory LaTeX renderowane przez MathJax, np.:
+
+```html
+<p>Rozwiąż równanie \(x^2 - 4 = 0\).</p>
+<p>Oblicz:</p>
+\[ \frac{1}{2} + \frac{1}{3} \]
+```
+
+Wzory w tekście można też zapisać jako `$x^2$`, a wzory w osobnym wierszu jako `$$x^2 = 4$$`. Znaki HTML, takie jak `<` w zwykłym tekście, zapisuj jako `&lt;`. Ze względów bezpieczeństwa skrypty, procedury zdarzeń i inne niebezpieczne elementy lub atrybuty są usuwane przed wyświetleniem. MathJax i DOMPurify wymagają połączenia z CDN.
+
+Po zmianach backendu należy wdrożyć kod `supabase/functions/get-calendar/index.ts` jako funkcję Edge `get-calendar-ts`, której używa kalendarz.
+
 #### Po zapisaniu zadania:
 
 Zadanie pojawia się w kalendarzu w **kolorze żółtym** (szkic).

@@ -16,8 +16,12 @@ const dialogClose = document.querySelector('#dialogClose');
 const dialogTitle = document.querySelector('#dialogTitle');
 const dialogDescription = document.querySelector('#dialogDescription');
 const dialogMeta = document.querySelector('#dialogMeta');
+const taskContent = document.querySelector('#taskContent');
+const taskContentError = document.querySelector('#taskContentError');
 
 let calendarDays = [];
+let contentRender = Promise.resolve();
+let contentRequest = 0;
 
 logoutButton.addEventListener('click', logout);
 dialogClose.addEventListener('click', () => dialog.close());
@@ -82,6 +86,7 @@ function renderCalendar(days) {
 }
 
 function showDay(day) {
+  const request = ++contentRequest;
   dialogTitle.textContent = day.title || `Dzień ${day.day_number}`;
   dialogDescription.textContent = day.progress?.is_completed
     ? 'Gratulacje! To wyzwanie masz już ukończone.'
@@ -100,7 +105,51 @@ function showDay(day) {
     dialogMeta.append(pill);
   }
 
+  taskContent.hidden = true;
+  taskContentError.textContent = '';
   dialog.showModal();
+
+  contentRender = contentRender.then(async () => {
+    if (request !== contentRequest) return;
+
+    const mathJax = window.MathJax;
+    if (mathJax?.typesetClear) mathJax.typesetClear([taskContent]);
+    taskContent.replaceChildren();
+
+    const content = day.content?.prompt ?? day.content?.text;
+    if (typeof content !== 'string' || !content.trim()) {
+      taskContentError.textContent = 'Treść zadania jest niedostępna.';
+      return;
+    }
+
+    if (!window.DOMPurify?.isSupported) {
+      console.error('Nie udało się załadować biblioteki DOMPurify.');
+      taskContentError.textContent = 'Nie udało się bezpiecznie wyświetlić treści zadania. Odśwież stronę.';
+      return;
+    }
+
+    taskContent.innerHTML = window.DOMPurify.sanitize(content, {
+      USE_PROFILES: { html: true }
+    });
+    taskContent.hidden = false;
+
+    if (!mathJax?.startup?.promise) {
+      console.error('Nie udało się załadować biblioteki MathJax.');
+      taskContentError.textContent = 'Nie udało się wyświetlić wzorów matematycznych. Odśwież stronę.';
+      return;
+    }
+
+    await mathJax.startup.promise;
+    if (!mathJax.typesetPromise) {
+      throw new Error('MathJax nie udostępnia funkcji renderowania.');
+    }
+    await mathJax.typesetPromise([taskContent]);
+  }).catch((error) => {
+    console.error('Błąd wyświetlania treści zadania:', error);
+    if (request === contentRequest) {
+      taskContentError.textContent = 'Nie udało się wyświetlić treści lub wzorów zadania. Odśwież stronę.';
+    }
+  });
 }
 
 async function loadCalendar() {

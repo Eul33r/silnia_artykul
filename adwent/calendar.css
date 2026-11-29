@@ -140,7 +140,11 @@ h2 { margin-bottom: 0; font-family: Georgia, "Times New Roman", serif; font-size
 .day-dialog p:not(.eyebrow) { color: var(--muted); font-size: 13px; line-height: 1.65; }
 .dialog-meta { display: flex; justify-content: center; flex-wrap: wrap; gap: 8px; margin: 16px 0; }
 .meta-pill { padding: 6px 10px; border: 1px solid var(--line); border-radius: 99px; color: #e6d4b1; font-size: 10px; }
-.day-dialog .dialog-footnote { margin: 18px 0 0; color: #8492aa !important; font-size: 10px !important; }
+.task-content { margin-top: 20px; text-align: left; overflow-wrap: anywhere; line-height: 1.65; }
+.day-dialog .task-content p { color: inherit; font-size: inherit; }
+.task-content img { max-width: 100%; height: auto; }
+.task-content mjx-container[display="true"] { overflow-x: auto; overflow-y: hidden; }
+.day-dialog .task-content-error { color: #ffb4a9; }
 
 @media (max-width: 760px) {
   .calendar-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }

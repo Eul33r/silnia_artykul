@@ -139,7 +139,8 @@ Deno.serve(async (req: Request) => {
                     title,
                     category,
                     difficulty,
-                    points
+                    points,
+                    content
                 `)
                 .eq('edition_id', edition.id)
                 .eq('is_published', true)
@@ -228,6 +229,7 @@ Deno.serve(async (req: Request) => {
                 category: task.category,
                 difficulty: task.difficulty,
                 points: task.points,
+                content: task.content,
 
                 progress: {
                     attempts_count: progress?.attempts_count ?? 0,
