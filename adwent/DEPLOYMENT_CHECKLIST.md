@@ -12,6 +12,8 @@
 ### Migracja
 
 - [ ] Uruchomić `202611170001_initial_schema.sql` w Supabase SQL Editor
+- [ ] Zastosować wcześniejsze migracje projektu w kolejności, a następnie `202611300001_discord_student_login.sql`
+- [ ] Potwierdzić, że `profiles.discord_nickname` i unikalny indeks zostały utworzone
 - [ ] Sprawdzić czy wszystkie tabele zostały utworzone
 - [ ] Sprawdzić czy RLS policies są aktywne
 - [ ] Sprawdzić czy indeksy zostały utworzone
@@ -46,6 +48,11 @@ Powinno być:
 - [ ] Przetestować dostęp jako uczeń
 - [ ] Przetestować dostęp jako nauczyciel
 - [ ] Sprawdzić czy `private.task_solutions` są niedostępne dla studentów
+
+### Funkcje Edge
+
+- [ ] Wdrożyć `create-student` oraz zaktualizowane `manage-tasks-ts`
+- [ ] Upewnić się, że `create-student` dostępny jest wyłącznie dla zalogowanych nauczycieli
 
 ```sql
 -- Sprawdzenie RLS
@@ -116,18 +123,20 @@ adwent/
 - [ ] Kliknąć "+ Nowy uczeń"
 - [ ] Wpisać dane:
   - Imię i nazwisko: "Jan Test"
-  - Email: "jan.test@example.com"
+  - Nick Discord: "jan_test"
   - Klasa: "1A"
   - Hasło: (auto-generated)
 - [ ] Kliknąć "Zapisz ucznia"
 - [ ] Sprawdzić czy pojawia się w tabeli
+- [ ] Skopiować dane logowania i sprawdzić logowanie nickiem Discord
+- [ ] Użyć "Reset hasła" i potwierdzić, że nowe hasło działa
 
 **Import zbiorczy:**
 - [ ] Przejść do zakładki "Import zbiorczy"
 - [ ] Wkleić CSV:
   ```
-  Maria,Test,1A
-  Piotr,Test,1B
+  maria_test,Maria,Test,1A
+  piotr_test,Piotr,Test,1B
   ```
 - [ ] Kliknąć "Importuj uczniów"
 - [ ] Sprawdzić czy są 2 nowych uczniów

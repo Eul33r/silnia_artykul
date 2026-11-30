@@ -87,7 +87,7 @@ Wzory w tekście można też zapisać jako `$x^2$`, a wzory w osobnym wierszu ja
 
 Uczniowie mogą wysyłać odpowiedzi wielokrotnie, także po ukończeniu zadania. Każdy poprawny podpunkt jest zaliczany osobno i pozostaje zaliczony w kolejnych próbach. Zadanie jest ukończone po zaliczeniu wszystkich podpunktów, a punkty nie są naliczane ponownie za ten sam podpunkt. Po pierwszej próbie nie można zmienić poprawnych odpowiedzi, tolerancji, liczby podpunktów ani ich punktacji; treść i status publikacji nadal można edytować.
 
-Wdrożenie: najpierw zastosuj migrację `supabase/migrations/202611290001_numeric_answer_parts.sql` (wymaga wcześniejszej migracji `202611250002_teacher_task_admin.sql`), a następnie wdróż funkcje Edge: kod `supabase/functions/get-calendar/index.ts` jako `get-calendar-ts`, `manage-tasks-ts` oraz nową `submit-answers`. Wdróż też zaktualizowane pliki strony. Migracja odłącza poprzednią funkcję zapisu zadań, dlatego do czasu wdrożenia nowej wersji panel nauczyciela nie zapisze zmian.
+Wdrożenie: zastosuj migracje w kolejności, w tym `supabase/migrations/202611300001_discord_student_login.sql` po `202611290001_numeric_answer_parts.sql`. Nowa migracja jedynie dodaje nick Discord do profilu i unikalny indeks — nie usuwa ani nie modyfikuje istniejących profili. Wdróż funkcje Edge: kod `supabase/functions/get-calendar/index.ts` jako `get-calendar-ts`, `manage-tasks-ts`, `create-student` oraz `submit-answers`. Wdróż też zaktualizowane pliki strony. Migracja odłącza poprzednią funkcję zapisu zadań, dlatego do czasu wdrożenia nowej wersji panel nauczyciela nie zapisze zmian.
 
 Pliki `teacher.html` i `teacher.js` wdrażaj razem. Jeśli po aktualizacji panel nadal działa jak poprzednio, odśwież stronę z pominięciem pamięci podręcznej przeglądarki (Ctrl+F5).
 
@@ -197,7 +197,7 @@ Przykład:
    Piotr,Lewandowski,1B
    Anna,Kamińska,1B
    ```
-3. Wklej do pola tekstowego
+3. Wklej wiersze CSV w formacie `nick Discord,imię,nazwisko,klasa` do pola tekstowego
 4. Kliknij "Importuj uczniów"
 5. ✅ Uczniowie zostali dodani!
 
@@ -212,11 +212,11 @@ Przykład:
 1. Kliknij "+ Nowy uczeń"
 2. Wpisz:
    - **Imię i nazwisko** (np. "Jan Kowalski")
-   - **Email** (np. "jan.kowalski@example.com")
+   - **Nick Discord** ucznia (unikalny na liście; to będzie login)
    - **Klasa** (np. "1A")
-3. Hasło będzie wygenerowane automatycznie
+3. Hasło zostanie wygenerowane automatycznie
 4. Kliknij "Zapisz ucznia"
-5. Hasło pokaże się w powiadomieniu
+5. Skopiuj nick i hasło z okna danych logowania i przekaż je uczniowi
 
 ---
 

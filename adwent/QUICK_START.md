@@ -45,17 +45,18 @@ Kliknij "🎓 Panel Nauczyciela" → Przejdź do `/adwent/teacher.html`
 2. **Kliknij "+ Nowy uczeń"**
 3. **Wpisz:**
    - Imię i nazwisko
-   - Email
+   - Nick Discord (unikalny na liście uczniów)
    - Klasa
 4. **Kliknij "Zapisz ucznia"**
+5. **Skopiuj i przekaż uczniowi nick oraz hasło z okna danych logowania**
 
 ### Opcja B: Import CSV
 
 1. **Kliknij zakładkę "Import zbiorczy"**
 2. **Wklej dane:**
    ```
-   Jan,Kowalski,1A
-   Maria,Nowak,1A
+   janek,Jan,Kowalski,1A
+   maria,Maria,Nowak,1A
    ```
 3. **Kliknij "Importuj uczniów"**
 

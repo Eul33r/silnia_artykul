@@ -349,9 +349,24 @@ function setupFormHandlers() {
   const addStudentBtn = document.getElementById('add-student-btn');
   const closeStudentModalBtn = document.getElementById('close-student-modal-btn');
   const generatePasswordBtn = document.getElementById('generate-password-btn');
+  const credentialsModal = document.getElementById('credentials-modal');
 
   addStudentBtn?.addEventListener('click', () => openStudentModal());
   closeStudentModalBtn?.addEventListener('click', () => studentModal.close());
+  document.getElementById('credentials-modal-close')?.addEventListener('click', () => credentialsModal.close());
+  document.getElementById('close-credentials-modal-btn')?.addEventListener('click', () => credentialsModal.close());
+  document.getElementById('copy-credentials-btn')?.addEventListener('click', async () => {
+    try {
+      await navigator.clipboard.writeText(document.getElementById('credentials-output').value);
+      showToast('Dane logowania skopiowane', 'success');
+    } catch (error) {
+      console.error('Nie udało się skopiować danych logowania:', error);
+      showToast('Nie udało się skopiować danych. Zaznacz je i skopiuj ręcznie.', 'error');
+    }
+  });
+  credentialsModal?.addEventListener('close', () => {
+    document.getElementById('credentials-output').value = '';
+  });
   
   studentForm?.addEventListener('submit', async (e) => {
     e.preventDefault();
@@ -389,7 +404,12 @@ function setupFormHandlers() {
   const importBulkBtn = document.getElementById('import-bulk-btn');
   importBulkBtn?.addEventListener('click', async () => {
     const csv = document.getElementById('bulk-csv').value;
-    await importBulkStudents(csv);
+    importBulkBtn.disabled = true;
+    try {
+      await importBulkStudents(csv);
+    } finally {
+      importBulkBtn.disabled = false;
+    }
   });
 
   // Student search and filter
@@ -628,7 +648,7 @@ async function loadStudents() {
     tbody.innerHTML = '';
 
     if (!students || students.length === 0) {
-      tbody.innerHTML = '<tr class="loading-row"><td colspan="5" class="loading-text">Brak uczniów</td></tr>';
+      tbody.innerHTML = '<tr class="loading-row"><td colspan="6" class="loading-text">Brak uczniów</td></tr>';
       return;
     }
 
@@ -656,6 +676,7 @@ async function loadStudents() {
       tr.innerHTML = `
         <td></td>
         <td></td>
+        <td></td>
         <td>${lastActivity}</td>
         <td>${completed}/24</td>
         <td>
@@ -664,7 +685,8 @@ async function loadStudents() {
         </td>
       `;
       tr.cells[0].textContent = student.display_name;
-      tr.cells[1].textContent = student.class_name || '-';
+      tr.cells[1].textContent = student.discord_nickname || '-';
+      tr.cells[2].textContent = student.class_name || '-';
 
       tr.querySelectorAll('button').forEach(btn => {
         btn.addEventListener('click', (e) => handleStudentAction(e, student));
@@ -698,13 +720,16 @@ async function openStudentModal(student = null) {
     form.dataset.studentId = student.id;
     document.getElementById('student-edit-id').value = student.id;
     document.getElementById('student-name').value = student.display_name;
-    document.getElementById('student-email').value = student.email || '';
+    document.getElementById('discord-nickname-group').hidden = true;
+    document.getElementById('student-discord-nickname').disabled = true;
     document.getElementById('student-class').value = student.class_name || '';
     passwordGroup.style.display = 'none';
   } else {
     title.textContent = `Nowy uczeń`;
     form.dataset.studentId = '';
     form.reset();
+    document.getElementById('discord-nickname-group').hidden = false;
+    document.getElementById('student-discord-nickname').disabled = false;
     passwordGroup.style.display = 'flex';
     document.getElementById('student-password').value = generatePassword();
   }
@@ -713,27 +738,36 @@ async function openStudentModal(student = null) {
 }
 
 async function saveStudent(form) {
+  const submitButton = form.querySelector('button[type="submit"]');
+  if (submitButton?.disabled) return;
+  if (submitButton) submitButton.disabled = true;
+
   try {
     const isNew = !form.dataset.studentId;
     const displayName = form.elements['display_name'].value;
     const className = form.elements['class_name'].value;
+    let credentials = null;
 
     if (isNew) {
-      const email = form.elements['email'].value;
+      const discordNickname = form.elements['discord_nickname'].value.trim();
       const password = form.elements['password'].value;
 
-      // Use Edge Function to create student account securely
       const data = await callFunction('create-student', {
-        email: email,
+        action: 'create',
+        discord_nickname: discordNickname,
         password: password,
         display_name: displayName,
         class_name: className,
       });
 
       if (data?.success) {
-        showToast('Uczeń dodany - email: ' + email, 'success');
+        credentials = {
+          display_name: displayName,
+          discord_nickname: data.discord_nickname,
+          password,
+        };
       } else {
-        throw new Error(data?.error || 'Unknown error creating student');
+        throw new Error(data?.error || 'Nie udało się utworzyć konta ucznia.');
       }
     } else {
       // Update existing student profile
@@ -750,10 +784,14 @@ async function saveStudent(form) {
     }
 
     document.getElementById('student-modal').close();
+    document.getElementById('student-password').value = '';
     await loadStudents();
+    if (credentials) showCredentials([credentials], 'Dane logowania ucznia');
   } catch (error) {
     console.error('Błąd zapisywania ucznia:', error);
     showToast('Błąd: ' + error.message, 'error');
+  } finally {
+    if (submitButton) submitButton.disabled = false;
   }
 }
 
@@ -763,14 +801,63 @@ async function handleStudentAction(e, student) {
   if (action === 'edit') {
     await openStudentModal(student);
   } else if (action === 'reset') {
+    if (!window.confirm(`Wygenerować nowe hasło dla ${student.display_name}?`)) return;
+
+    const resetButton = e.currentTarget;
+    resetButton.disabled = true;
     const newPassword = generatePassword();
     try {
-      // Note: Password reset would require proper Supabase admin API
-      showToast(`Nowe hasło: ${newPassword}`, 'success');
+      const data = await callFunction('create-student', {
+        action: 'reset_password',
+        user_id: student.id,
+        password: newPassword,
+      });
+      if (!data?.success) throw new Error(data?.error || 'Nie udało się zmienić hasła.');
+      showCredentials([{
+        display_name: student.display_name,
+        discord_nickname: student.discord_nickname,
+        login_identifier: data.login_identifier,
+        password: newPassword,
+      }], 'Nowe hasło ucznia');
     } catch (error) {
-      showToast('Błąd resetowania hasła', 'error');
+      console.error('Błąd resetowania hasła:', error);
+      showToast('Błąd resetowania hasła: ' + error.message, 'error');
+    } finally {
+      resetButton.disabled = false;
     }
   }
+}
+
+function parseCsvRow(line) {
+  const columns = [];
+  let column = '';
+  let quoted = false;
+
+  for (let index = 0; index < line.length; index++) {
+    const character = line[index];
+    if (character === '"') {
+      if (quoted && line[index + 1] === '"') {
+        column += '"';
+        index++;
+      } else if (quoted) {
+        quoted = false;
+      } else if (!column.trim()) {
+        column = '';
+        quoted = true;
+      } else {
+        throw new Error('Nieprawidłowy format CSV.');
+      }
+    } else if (character === ',' && !quoted) {
+      columns.push(column.trim());
+      column = '';
+    } else {
+      column += character;
+    }
+  }
+
+  if (quoted) throw new Error('Nieprawidłowy format CSV: niedomknięty cudzysłów.');
+  columns.push(column.trim());
+  return columns;
 }
 
 async function importBulkStudents(csv) {
@@ -781,38 +868,58 @@ async function importBulkStudents(csv) {
 
   const lines = csv.trim().split('\n');
   let imported = 0;
+  const credentials = [];
+  const errors = [];
 
   for (const line of lines) {
-    const [firstName, lastName, className] = line.split(',').map(s => s.trim());
+    let columns;
+    try {
+      columns = parseCsvRow(line.replace(/\r$/, ''));
+    } catch (error) {
+      errors.push(error.message);
+      continue;
+    }
+    const [discordNickname, firstName, lastName, className] = columns;
     
-    if (!firstName || !lastName) continue;
+    if (columns.length < 3 || columns.length > 4 ||
+        !discordNickname || !firstName || !lastName) {
+      errors.push(`Nieprawidłowy wiersz: ${line}`);
+      continue;
+    }
 
     const displayName = `${firstName} ${lastName}`;
-    const email = `${firstName.toLowerCase()}.${lastName.toLowerCase()}@example.com`;
     const password = generatePassword();
 
     try {
-      // Use Edge Function to create student account securely
-      const { data, error } = await supabase.functions.invoke('create-student', {
-        body: {
-          email: email,
-          password: password,
-          display_name: displayName,
-          class_name: className || '',
-        },
+      const data = await callFunction('create-student', {
+        action: 'create',
+        discord_nickname: discordNickname,
+        password,
+        display_name: displayName,
+        class_name: className || '',
       });
 
-      if (!error && data?.success) {
-        imported++;
-      } else {
-        console.error('Import error for', displayName, ':', error || data?.error);
-      }
+      if (!data?.success) throw new Error(data?.error || 'Nie udało się utworzyć konta.');
+      imported++;
+      credentials.push({
+        display_name: displayName,
+        discord_nickname: data.discord_nickname,
+        password,
+      });
     } catch (error) {
-      console.error('Błąd importu:', error);
+      console.error(`Błąd importu ucznia ${discordNickname}:`, error);
+      errors.push(`${discordNickname}: ${error.message}`);
     }
   }
 
-  showToast(`Zaimportowano ${imported} uczniów`, 'success');
+  if (imported) {
+    showCredentials(credentials, `Dane logowania (${imported} uczniów)`, errors);
+  } else if (errors.length) {
+    showToast(`Nie dodano ${errors.length} uczniów. Sprawdź nicki i spróbuj ponownie.`, 'error');
+    console.error('Błędy importu uczniów:', errors);
+  } else {
+    showToast(`Zaimportowano ${imported} uczniów`, 'success');
+  }
   document.getElementById('bulk-csv').value = '';
   await loadStudents();
 }
@@ -823,9 +930,11 @@ function filterStudents() {
 
   document.querySelectorAll('#students-tbody tr').forEach(row => {
     const name = row.cells[0]?.textContent.toLowerCase() || '';
+    const discordNickname = row.cells[1]?.textContent.toLowerCase() || '';
     const className = row.dataset.studentClass || '';
 
-    const matchesSearch = name.includes(search);
+    const matchesSearch = name.includes(search) || discordNickname.includes(search) ||
+      className.toLowerCase().includes(search);
     const matchesClass = !classFilter || className === classFilter;
 
     row.style.display = matchesSearch && matchesClass ? '' : 'none';
@@ -888,11 +997,26 @@ function formatTime(date) {
 
 function generatePassword() {
   const chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789';
+  const randomValues = new Uint32Array(12);
+  crypto.getRandomValues(randomValues);
   let password = '';
-  for (let i = 0; i < 12; i++) {
-    password += chars.charAt(Math.floor(Math.random() * chars.length));
+  for (const value of randomValues) {
+    password += chars.charAt(value % chars.length);
   }
   return password;
+}
+
+function showCredentials(credentials, title, errors = []) {
+  const output = document.getElementById('credentials-output');
+  const credentialsText = credentials.map((credential) => {
+    const login = credential.discord_nickname || credential.login_identifier;
+    return `${credential.display_name}\nLogin: ${login}\nHasło: ${credential.password}`;
+  }).join('\n\n');
+  output.value = errors.length
+    ? `${credentialsText}\n\nNie dodano:\n${errors.join('\n')}`
+    : credentialsText;
+  document.getElementById('credentials-title').textContent = title;
+  document.getElementById('credentials-modal').showModal();
 }
 
 function showToast(message, type = 'success') {

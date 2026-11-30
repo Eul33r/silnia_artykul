@@ -331,7 +331,7 @@
       <div class="panel-header">
         <div>
           <h1>Zarządzanie Uczniami</h1>
-          <p class="panel-subtitle">Tworzenie kont, przypisywanie do klas, monitoring postępów</p>
+          <p class="panel-subtitle">Tworzenie kont na nick Discord, przypisywanie do klas, monitoring postępów</p>
         </div>
         <button class="button button--primary" id="add-student-btn">+ Nowy uczeń</button>
       </div>
@@ -359,7 +359,7 @@
           <input 
             type="text" 
             id="student-search" 
-            placeholder="Szukaj po nazwie lub klasie…"
+            placeholder="Szukaj po nazwie, nicku lub klasie…"
             class="input">
           <select id="student-class-filter" class="input">
             <option value="">Wszystkie klasy</option>
@@ -371,6 +371,7 @@
             <thead>
               <tr>
                 <th>Imię i nazwisko</th>
+                <th>Nick Discord</th>
                 <th>Klasa</th>
                 <th>Aktywność</th>
                 <th>Postęp</th>
@@ -379,7 +380,7 @@
             </thead>
             <tbody id="students-tbody">
               <tr class="loading-row">
-                <td colspan="5" class="loading-text">Ładowanie uczniów…</td>
+                <td colspan="6" class="loading-text">Ładowanie uczniów…</td>
               </tr>
             </tbody>
           </table>
@@ -389,10 +390,10 @@
       <!-- Import zbiorczy -->
       <div id="students-bulk-panel" class="student-panel" hidden role="tabpanel">
         <div class="bulk-import-form">
-          <p>Importuj uczniów z pliku CSV. Kolumny: imię, nazwisko, klasa</p>
+          <p>Importuj uczniów z pliku CSV. Kolumny: nick Discord, imię, nazwisko, klasa</p>
           <textarea 
             id="bulk-csv" 
-            placeholder="Wklej dane w formacie CSV&#10;Przykład:&#10;Jan,Kowalski,1A&#10;Maria,Nowak,1A"
+            placeholder="Wklej dane w formacie CSV&#10;Przykład:&#10;janek,Jan,Kowalski,1A&#10;maria, Maria,Nowak,1A"
             rows="10"
             class="textarea"></textarea>
           <button class="button button--primary" id="import-bulk-btn">Importuj uczniów</button>
@@ -420,14 +421,17 @@
                 required>
             </fieldset>
 
-            <fieldset class="form-group">
-              <label for="student-email">Email</label>
-              <input 
-                type="email" 
-                id="student-email" 
-                name="email" 
-                placeholder="jan.kowalski@example.com" 
+            <fieldset class="form-group" id="discord-nickname-group">
+              <label for="student-discord-nickname">Nick na Discordzie (login)</label>
+              <input
+                type="text"
+                id="student-discord-nickname"
+                name="discord_nickname"
+                placeholder="janek"
+                maxlength="32"
+                autocomplete="off"
                 required>
+              <small>Wpisz nick używany przez ucznia na tym serwerze Discord. Nick musi być unikalny.</small>
             </fieldset>
 
             <fieldset class="form-group">
@@ -463,6 +467,21 @@
     </section>
 
   </main>
+
+  <dialog class="modal" id="credentials-modal">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h2 id="credentials-title">Dane logowania</h2>
+        <button type="button" class="modal-close" id="credentials-modal-close" aria-label="Zamknij">✕</button>
+      </div>
+      <p>Przekaż uczniowi login i hasło. Hasło jest widoczne tylko teraz — skopiuj je przed zamknięciem.</p>
+      <textarea id="credentials-output" class="textarea" rows="8" readonly></textarea>
+      <div class="form-actions">
+        <button type="button" class="button button--primary" id="copy-credentials-btn">Kopiuj dane</button>
+        <button type="button" class="button" id="close-credentials-modal-btn">Zamknij</button>
+      </div>
+    </div>
+  </dialog>
 
   <!-- Toast notifications -->
   <div id="toast-container" class="toast-container"></div>

@@ -339,7 +339,7 @@ async function handleStudents(supabase: any) {
   try {
     const { data: students, error: studentsError } = await supabase
       .from('profiles')
-      .select('id, display_name, class_name, created_at')
+      .select('id, display_name, discord_nickname, class_name, created_at')
       .eq('role', 'student')
       .order('display_name', { ascending: true });
     if (studentsError) throw studentsError;

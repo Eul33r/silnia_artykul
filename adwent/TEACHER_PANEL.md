@@ -154,6 +154,7 @@ Pełne zarządzanie kontami uczniów, przypisywaniem do klas i monitorowaniem po
 | Kolumna | Opis |
 |---------|------|
 | **Imię i nazwisko** | Pełna nazwa ucznia |
+| **Nick Discord** | Login ucznia |
 | **Klasa** | Przypisana klasa (np. 1A) |
 | **Aktywność** | Ostatnia godzina rozwiązywania zadania |
 | **Postęp** | Liczba ukończonych zadań (X/24) |
@@ -165,41 +166,42 @@ Pełne zarządzanie kontami uczniów, przypisywaniem do klas i monitorowaniem po
 
 **Funkcje:**
 - ✏️ **Edytuj** - Zmień dane ucznia (imię, klasę)
-- 🔑 **Reset hasła** - Wygeneruj nowe hasło czasowe
+- 🔑 **Reset hasła** - Ustaw nowe hasło konta i pokaż dane logowania do skopiowania
 
 #### 📥 Import zbiorczy
 
 **Importuj uczniów z CSV:**
 
 ```csv
-Imię,Nazwisko,Klasa
-Jan,Kowalski,1A
-Maria,Nowak,1A
-Piotr,Lewandowski,1B
+Nick Discord,Imię,Nazwisko,Klasa
+janek,Jan,Kowalski,1A
+maria,Maria,Nowak,1A
+piotr,Piotr,Lewandowski,1B
 ```
 
 Format:
 - Rozdzielanie kolumn: przecinkami `,`
-- Kolumny: imię, nazwisko, klasa
+- Kolumny: nick Discord, imię, nazwisko, klasa
 - Opcjonalnie: klasa (jeśli pusta, uczeń będzie bez przypisanej klasy)
 
 Proces:
 1. Przejdź do zakładki "Import zbiorczy"
 2. Wklej dane CSV
 3. Kliknij "Importuj uczniów"
-4. Każdy uczeń otrzyma unikalny email i tymczasowe hasło
-5. Dane są wyświetlane w toście powiadomienia
+4. Skopiuj nicki i tymczasowe hasła z okna z danymi logowania
 
 ### Dodawanie ucznia ręcznie:
 
 1. Kliknij "+ Nowy uczeń"
 2. Uzupełnij formularz:
    - **Imię i nazwisko** (wymagane)
-   - **Email** (wymagane, musi być unikalny)
+   - **Nick na Discordzie** (wymagany i unikalny; uczeń loguje się dokładnie tym nickiem)
    - **Klasa** (wymagane)
    - **Hasło tymczasowe** (wygenerowane automatycznie)
 3. Kliknij "Zapisz ucznia"
-4. Uczeń otrzyma hasło w toście powiadomienia
+4. Skopiuj nick i hasło z okna danych logowania i przekaż je uczniowi
+
+Hasła są generowane losowo i zapisywane przez Supabase Auth; panel nie zapisuje ich w tabeli profili. Funkcja "Reset hasła" faktycznie zmienia hasło konta. Istniejące konta nadal mogą logować się dotychczasowym adresem e-mail.
 
 ### Edycja ucznia:
 
