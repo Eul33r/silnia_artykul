@@ -12,6 +12,8 @@ Hasło: (ustawione w Supabase Auth)
 
 Kliknij "🎓 Panel Nauczyciela" → Przejdź do `/adwent/teacher.html`
 
+W logowaniu aplikacji trzecia nieudana próba dla tego samego loginu i adresu IP w ciągu 10 minut blokuje tę parę na 15 minut. Reguła działa przez funkcję `student-login`; nie blokuje bezpośrednich wywołań Supabase Auth spoza aplikacji, dlatego natywne limity Supabase Auth nadal powinny pozostać włączone.
+
 ## 2️⃣ Dodaj pierwsze zadanie
 
 1. **Kliknij na dzień** (np. dzień 1) w kalendarzu

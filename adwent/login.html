@@ -31,6 +31,16 @@
             background: #1e293b;
         }
 
+        #login-form.is-shaking {
+            animation: login-shake 0.4s ease-in-out;
+        }
+
+        @keyframes login-shake {
+            15%, 85% { transform: translateX(-5px); }
+            30%, 70% { transform: translateX(5px); }
+            45%, 55% { transform: translateX(-3px); }
+        }
+
         h1 {
             margin-top: 0;
             font-size: 25px;
@@ -89,6 +99,41 @@
         .error {
             color: #fca5a5;
         }
+
+        .toast-container {
+            position: fixed;
+            right: 20px;
+            bottom: 20px;
+            left: 20px;
+            display: flex;
+            justify-content: center;
+            pointer-events: none;
+        }
+
+        .toast {
+            max-width: 440px;
+            padding: 12px 16px;
+            border: 1px solid #ef4444;
+            border-radius: 8px;
+            color: #fee2e2;
+            background: #7f1d1ddd;
+            box-shadow: 0 8px 28px #0008;
+            font-size: 14px;
+            text-align: center;
+            animation: toast-in 0.2s ease-out;
+        }
+
+        @keyframes toast-in {
+            from { opacity: 0; transform: translateY(8px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            #login-form.is-shaking,
+            .toast {
+                animation: none;
+            }
+        }
     </style>
 </head>
 
@@ -127,6 +172,7 @@
 
         <div id="status" aria-live="polite"></div>
     </main>
+    <div class="toast-container" id="toast-container" aria-live="assertive"></div>
 
     <script type="module">
         import { supabase } from './js/supabase.js';
@@ -134,6 +180,22 @@
         const form = document.querySelector('#login-form');
         const button = document.querySelector('#login-button');
         const status = document.querySelector('#status');
+        const toastContainer = document.querySelector('#toast-container');
+
+        function showToast(message) {
+            const toast = document.createElement('div');
+            toast.className = 'toast';
+            toast.setAttribute('role', 'alert');
+            toast.textContent = message;
+            toastContainer.append(toast);
+            window.setTimeout(() => toast.remove(), 6000);
+        }
+
+        function shakeLoginForm() {
+            form.classList.remove('is-shaking');
+            void form.offsetWidth;
+            form.classList.add('is-shaking');
+        }
 
         form.addEventListener('submit', async (event) => {
             event.preventDefault();
@@ -145,33 +207,56 @@
             const identifier = document.querySelector('#login-identifier').value.trim();
             const password = document.querySelector('#password').value;
 
+            if (!identifier) {
+                status.className = 'error';
+                status.textContent = 'Wpisz nick Discord lub adres e-mail.';
+                button.disabled = false;
+                return;
+            }
+
             try {
-                if (!identifier) {
-                    throw new Error('Wpisz nick Discord lub adres e-mail.');
-                }
-
-                const isEmail = /^[^\s@]+@[^\s@]+\.[^\s@]+$/u.test(identifier);
-                let email = identifier;
-                if (!isEmail) {
-                    const nickname = identifier.normalize('NFC').toLowerCase();
-                    const digest = await crypto.subtle.digest(
-                        'SHA-256',
-                        new TextEncoder().encode(nickname)
-                    );
-                    const token = Array.from(new Uint8Array(digest).slice(0, 20))
-                        .map(byte => byte.toString(16).padStart(2, '0'))
-                        .join('');
-                    email = `discord-${token}@login.adwent.invalid`;
-                }
-
-                const { data, error } =
-                    await supabase.auth.signInWithPassword({
-                        email,
-                        password
-                    });
+                const { data, error } = await supabase.functions.invoke('student-login', {
+                    body: { identifier, password }
+                });
 
                 if (error) {
-                    throw error;
+                    let details = null;
+                    try {
+                        details = await error.context?.json();
+                    } catch (_) {
+                        // The function response may not contain JSON.
+                    }
+
+                    if (details?.code === 'invalid_credentials') {
+                        status.textContent = '';
+                        shakeLoginForm();
+                        showToast('Niepoprawny login lub hasło.');
+                        return;
+                    }
+                    if (details?.code === 'login_locked') {
+                        status.textContent = '';
+                        shakeLoginForm();
+                        const minutes = Math.max(1, Math.ceil((details.retry_after_seconds || 900) / 60));
+                        showToast(`Za dużo nieudanych prób. Spróbuj ponownie za około ${minutes} min.`);
+                        return;
+                    }
+                    if (details?.code === 'auth_rate_limited') {
+                        status.textContent = '';
+                        showToast('Supabase ograniczył liczbę prób. Odczekaj chwilę i spróbuj ponownie.');
+                        return;
+                    }
+                    throw new Error(details?.error || error.message);
+                }
+
+                if (!data?.session?.access_token || !data.session.refresh_token) {
+                    throw new Error('Serwer nie zwrócił sesji logowania.');
+                }
+
+                const { data: sessionData, error: sessionError } =
+                    await supabase.auth.setSession(data.session);
+                if (sessionError) throw sessionError;
+                if (!sessionData.user) {
+                    throw new Error('Zalogowano bez danych użytkownika.');
                 }
 
                 // Pobranie własnego profilu z bazy
@@ -179,7 +264,7 @@
                     await supabase
                         .from('profiles')
                         .select('display_name, role, class_name')
-                        .eq('id', data.user.id)
+                        .eq('id', sessionData.user.id)
                         .single();
 
                 if (profileError) {
@@ -187,22 +272,15 @@
                 }
 
                 status.className = 'success';
-
-                status.textContent =
-                    `Witaj, ${profile.display_name}! ` +
-                    `Twoja rola: ${profile.role}. ` +
-                    'Logowanie i połączenie z bazą działają poprawnie.';
-                    
-                
-                // form.reset();
+                status.textContent = `Witaj, ${profile.display_name}! Otwieranie kalendarza…`;
                 window.location.href = './dashboard.html';
 
             } catch (error) {
                 console.error(error);
 
                 status.className = 'error';
-                status.textContent =
-                    'Nie udało się zalogować: ' + error.message;
+                status.textContent = 'Nie udało się zalogować. Spróbuj ponownie.';
+                showToast('Logowanie jest chwilowo niedostępne. Spróbuj ponownie.');
 
             } finally {
                 button.disabled = false;

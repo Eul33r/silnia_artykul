@@ -12,8 +12,9 @@
 ### Migracja
 
 - [ ] Uruchomić `202611170001_initial_schema.sql` w Supabase SQL Editor
-- [ ] Zastosować wcześniejsze migracje projektu w kolejności, a następnie `202611300001_discord_student_login.sql`
+- [ ] Zastosować wcześniejsze migracje projektu w kolejności, a następnie `202611300001_discord_student_login.sql` i `202611300003_login_attempt_lockout.sql`
 - [ ] Potwierdzić, że `profiles.discord_nickname` i unikalny indeks zostały utworzone
+- [ ] Potwierdzić utworzenie tabeli `private.login_attempt_lockouts` oraz funkcji RPC blokady logowania
 - [ ] Sprawdzić czy wszystkie tabele zostały utworzone
 - [ ] Sprawdzić czy RLS policies są aktywne
 - [ ] Sprawdzić czy indeksy zostały utworzone
@@ -52,7 +53,14 @@ Powinno być:
 ### Funkcje Edge
 
 - [ ] Wdrożyć `create-student` oraz zaktualizowane `manage-tasks-ts`
+- [ ] Wdrożyć `student-login` z wyłączoną weryfikacją JWT, ponieważ logowanie odbywa się przed uzyskaniem sesji:
+
+```powershell
+supabase functions deploy student-login --no-verify-jwt
+```
+
 - [ ] Upewnić się, że `create-student` dostępny jest wyłącznie dla zalogowanych nauczycieli
+- [ ] Zachować natywne limity logowania Supabase Auth; blokada aplikacji dotyczy logowań przez `student-login` i nie blokuje bezpośrednich wywołań Supabase Auth spoza aplikacji
 
 ```sql
 -- Sprawdzenie RLS
@@ -154,6 +162,8 @@ adwent/
 - [ ] Zalogować się jako uczeń
 - [ ] Sprawdzić czy działa logowanie
 - [ ] Sprawdzić czy widać postęp 0/24
+- [ ] Na koncie testowym sprawdzić czerwony toast i potrząśnięcie formularza po błędnych danych
+- [ ] Na koncie testowym sprawdzić blokadę po 3 błędach w ciągu 10 minut oraz możliwość logowania po 15 minutach
 
 #### Rozwiązywanie zadania
 - [ ] Kliknąć na dzień 1
