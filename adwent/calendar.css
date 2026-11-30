@@ -114,6 +114,8 @@ h2 { margin-bottom: 0; font-family: Georgia, "Times New Roman", serif; font-size
 .day-card__symbol { font-size: 18px; line-height: 1; }
 .day-card__state { color: var(--muted); font-size: 9px; letter-spacing: .12em; text-transform: uppercase; }
 .day-card__title { max-width: 100%; overflow: hidden; color: #e8d6b1; font-size: 10px; text-overflow: ellipsis; white-space: nowrap; }
+.day-card__countdown-label { color: var(--gold); font-size: 7px; letter-spacing: .08em; }
+.day-card__countdown { color: #f5e1b5; font-size: 9px; font-variant-numeric: tabular-nums; white-space: nowrap; }
 .day-card--locked { cursor: not-allowed; opacity: .72; }
 .day-card--locked .day-card__symbol { color: #91a0b9; }
 .day-card--open { cursor: pointer; border-color: #d7ad68a8; background: linear-gradient(145deg, #35415a, #1d2b48); }

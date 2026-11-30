@@ -215,6 +215,7 @@ Deno.serve(async (req: Request) => {
                 return {
                     day_number: dayNumber,
                     is_open: false,
+                    unlock_at: task.unlock_at,
                     title: null,
                     category: null,
                     difficulty: null,
@@ -228,6 +229,7 @@ Deno.serve(async (req: Request) => {
             return {
                 day_number: dayNumber,
                 is_open: true,
+                unlock_at: task.unlock_at,
                 task_id: task.id,
                 title: task.title,
                 category: task.category,

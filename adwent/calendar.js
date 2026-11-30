@@ -28,6 +28,9 @@ let contentRender = Promise.resolve();
 let contentRequest = 0;
 let currentDay = null;
 let submitting = false;
+let serverTimeOffset = 0;
+let calendarRefreshInProgress = false;
+let nextUnlockRefreshAt = 0;
 
 logoutButton.addEventListener('click', logout);
 dialogClose.addEventListener('click', () => dialog.close());
@@ -51,6 +54,70 @@ function escapeHtml(value) {
   })[char]);
 }
 
+function formatCountdown(milliseconds) {
+  const totalSeconds = Math.max(0, Math.floor(milliseconds / 1000));
+  const days = Math.floor(totalSeconds / 86400);
+  const hours = Math.floor((totalSeconds % 86400) / 3600);
+  const minutes = Math.floor((totalSeconds % 3600) / 60);
+  const seconds = totalSeconds % 60;
+  const clock = [hours, minutes, seconds]
+    .map(value => String(value).padStart(2, '0'))
+    .join(':');
+
+  return days ? `${days}d ${clock}` : clock;
+}
+
+function refreshCalendarForUnlock() {
+  if (calendarRefreshInProgress || Date.now() < nextUnlockRefreshAt) return;
+
+  calendarRefreshInProgress = true;
+  nextUnlockRefreshAt = Date.now() + 15000;
+
+  supabase.functions.invoke('get-calendar-ts').then(({ data, error }) => {
+    if (error) throw error;
+    if (!data || !Array.isArray(data.days)) {
+      throw new Error('Backend zwrócił nieoczekiwany format danych.');
+    }
+
+    const serverTime = Date.parse(data.server_time);
+    if (Number.isFinite(serverTime)) serverTimeOffset = serverTime - Date.now();
+    calendarDays = data.days;
+    renderCalendar(calendarDays);
+    setStatus('');
+  }).catch((error) => {
+    console.error('Błąd odświeżania kalendarza po odblokowaniu:', error);
+    setStatus('Nie udało się odświeżyć kalendarza po odblokowaniu. Spróbuj odświeżyć stronę.', true);
+  }).finally(() => {
+    calendarRefreshInProgress = false;
+  });
+}
+
+function updateCountdowns() {
+  const now = Date.now() + serverTimeOffset;
+
+  for (const timer of grid.querySelectorAll('[data-unlock-at]')) {
+    const unlockAt = Date.parse(timer.dataset.unlockAt);
+    if (!Number.isFinite(unlockAt)) continue;
+
+    const remaining = unlockAt - now;
+    const card = timer.closest('.day-card');
+    if (remaining <= 0) {
+      timer.textContent = 'Odblokowanie…';
+      timer.setAttribute('aria-label', 'Odblokowanie zadania');
+      if (card) card.setAttribute('aria-label', `Dzień ${card.dataset.dayNumber}, odblokowywanie`);
+      refreshCalendarForUnlock();
+      continue;
+    }
+
+    const countdown = formatCountdown(remaining);
+    timer.textContent = countdown;
+    timer.setAttribute('aria-label', `Odblokuje się za ${countdown}`);
+    if (card) {
+      card.setAttribute('aria-label', `Dzień ${card.dataset.dayNumber}, zamknięte. Odblokuje się za ${countdown}`);
+    }
+  }
+}
+
 function renderCalendar(days) {
   grid.innerHTML = '';
 
@@ -69,9 +136,13 @@ function renderCalendar(days) {
     const stateText = isDone ? 'Ukończone' : isOpen ? 'Otwarte' : 'Zamknięte';
     const symbol = isDone ? '✓' : isOpen ? '✧' : '⌑';
     const title = isOpen && day.title ? `<span class="day-card__title">${escapeHtml(day.title)}</span>` : '';
+    const unlockAt = !isOpen && typeof day.unlock_at === 'string' &&
+      Number.isFinite(Date.parse(day.unlock_at)) ? day.unlock_at : null;
 
     const card = document.createElement(isOpen ? 'button' : 'div');
     card.className = `day-card ${stateClass}`;
+    card.dataset.dayNumber = String(day.day_number);
+    if (unlockAt) card.dataset.unlockAt = unlockAt;
     if (isOpen) {
       card.type = 'button';
       card.setAttribute('aria-label', `Dzień ${day.day_number}, ${stateText}. Otwórz szczegóły.`);
@@ -82,6 +153,7 @@ function renderCalendar(days) {
     }
 
     card.innerHTML = `
+      ${unlockAt ? `<span class="day-card__countdown-label">ODKRYCIE ZA</span><span class="day-card__countdown" data-unlock-at="${escapeHtml(unlockAt)}"></span>` : ''}
       <span class="day-card__symbol" aria-hidden="true">${symbol}</span>
       <span class="day-card__number">${day.day_number}</span>
       <span class="day-card__state">${stateText}</span>
@@ -89,6 +161,8 @@ function renderCalendar(days) {
     `;
     grid.append(card);
   }
+
+  updateCountdowns();
 }
 
 function showDay(day) {
@@ -288,6 +362,8 @@ async function loadCalendar() {
   }
 
   calendarDays = data.days;
+  const serverTime = Date.parse(data.server_time);
+  if (Number.isFinite(serverTime)) serverTimeOffset = serverTime - Date.now();
   if (data.edition?.year) editionLabel.textContent = `Edycja ${data.edition.year}`;
 
   renderCalendar(calendarDays);
@@ -298,3 +374,5 @@ loadCalendar().catch((error) => {
   console.error('Błąd inicjalizacji kalendarza:', error);
   setStatus('Wystąpił nieoczekiwany błąd podczas ładowania kalendarza.', true);
 });
+
+window.setInterval(updateCountdowns, 1000);
